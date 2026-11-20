@@ -1,0 +1,14 @@
+name: Share your story
+description: A small note about how RowStitch fits into your day.
+title: "My RowStitch workflow"
+body:
+  - type: markdown
+    attributes:
+      value: "It is lovely to hear that RowStitch is useful. A sentence is plenty. Please keep personal notes, payment details and private vault paths out of public posts."
+  - type: textarea
+    id: story
+    attributes:
+      label: Your story
+      description: What do you use RowStitch for?
+    validations:
+      required: true

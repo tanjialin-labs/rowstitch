@@ -1,0 +1,16 @@
+name: Report a problem
+description: Tell us what happened and what you expected.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Obsidian and RowStitch versions
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Include a small fictional example if possible. Avoid personal notes and payment details.
+    validations:
+      required: true
