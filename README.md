@@ -47,7 +47,7 @@ Knowing RowStitch has a place in your day means a lot. [A note about how you use
 <details>
 <summary>PayPal</summary>
 
-<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
+<p><img src="docs/support/online-wallet.png" alt="PayPal" width="224"></p>
 
 </details>
 

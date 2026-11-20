@@ -47,7 +47,7 @@ RowStitch が日々の作業に役立っていると知ることが、何より�
 <details>
 <summary>PayPal</summary>
 
-<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
+<p><img src="docs/support/online-wallet.png" alt="PayPal" width="224"></p>
 
 </details>
 

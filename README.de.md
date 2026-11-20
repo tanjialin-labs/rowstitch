@@ -47,7 +47,7 @@ Zu wissen, dass RowStitch einen Platz in deinem Alltag hat, bedeutet mir viel. [
 <details>
 <summary>PayPal</summary>
 
-<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
+<p><img src="docs/support/online-wallet.png" alt="PayPal" width="224"></p>
 
 </details>
 
