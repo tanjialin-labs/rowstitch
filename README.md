@@ -47,9 +47,7 @@ Knowing RowStitch has a place in your day means a lot. [A note about how you use
 <details>
 <summary>PayPal</summary>
 
-![PayPal](docs/support/paypal.png)
-
-[PayPal](https://raw.githubusercontent.com/tanjialin-labs/rowstitch/main/docs/support/paypal.png)
+<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
 
 </details>
 
