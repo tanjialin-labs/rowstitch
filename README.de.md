@@ -42,14 +42,14 @@ RowStitch arbeitet lokal, ohne Konto, Aktivierung, Nutzungsanalyse oder Netzwerk
 
 <a id="support"></a>
 
-## Ein kleines Hallo
-
 Zu wissen, dass RowStitch einen Platz in deinem Alltag hat, bedeutet mir viel. [Ein paar Worte über deinen Einsatz](https://github.com/tanjialin-labs/rowstitch/issues/new?template=share-your-story.yml) sind immer willkommen. Wenn du etwas Kaffeegeld dalassen möchtest: Danke, jeder Betrag freut mich. Alle Funktionen bleiben kostenlos.
 
 <details>
 <summary>PayPal</summary>
 
-<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
+![PayPal](docs/support/paypal.png)
+
+[PayPal](https://raw.githubusercontent.com/tanjialin-labs/rowstitch/main/docs/support/paypal.png)
 
 </details>
 

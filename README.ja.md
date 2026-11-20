@@ -42,14 +42,14 @@ Bases を有効にした **Obsidian デスクトップ版 1.15.1 以降**が必�
 
 <a id="support"></a>
 
-## 使っているよ、のひと言を
-
 RowStitch が日々の作業に役立っていると知ることが、何より励みになります。[使い方のお話](https://github.com/tanjialin-labs/rowstitch/issues/new?template=share-your-story.yml)も歓迎です。コーヒー代を少し、というお気持ちにも感謝します。金額は自由で、すべての機能は無料のままです。
 
 <details>
 <summary>PayPal</summary>
 
-<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
+![PayPal](docs/support/paypal.png)
+
+[PayPal](https://raw.githubusercontent.com/tanjialin-labs/rowstitch/main/docs/support/paypal.png)
 
 </details>
 

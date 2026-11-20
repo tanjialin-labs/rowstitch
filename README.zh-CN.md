@@ -42,14 +42,14 @@
 
 <a id="support"></a>
 
-## 知道你在用，就很好
-
 如果 RowStitch 已经成为你日常的一小部分，我会很开心。[分享一点使用感受](https://github.com/tanjialin-labs/rowstitch/issues/new?template=share-your-story.yml)，就是很好的鼓励。如果你也愿意留一点咖啡钱，谢谢你，金额随意。所有功能始终免费。
 
 <details>
 <summary>PayPal</summary>
 
-<p><img src="docs/support/paypal.png" alt="PayPal" width="224"></p>
+![PayPal](docs/support/paypal.png)
+
+[PayPal](https://raw.githubusercontent.com/tanjialin-labs/rowstitch/main/docs/support/paypal.png)
 
 </details>
 
