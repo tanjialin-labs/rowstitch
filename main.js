@@ -8622,6 +8622,7 @@ var require_editor = __commonJS({
             continue;
           }
           if (rule.type === "list") {
+            controls.addClass("rs-inputs-list");
             this.listControl(controls, rule, i);
             continue;
           }
@@ -9115,7 +9116,10 @@ var require_view = __commonJS({
               total: this.entries.length
             })
           );
-          for (const [file, box] of boxes) box.checked = this.selected.has(file);
+          for (const [file, box] of boxes) {
+            box.checked = this.selected.has(file);
+            box.closest("tr").classList.toggle("rs-selected", box.checked);
+          }
         };
         all.onchange = () => {
           this.selected = all.checked ? new Set(this.entries.map(({ entry }) => entry.file)) : /* @__PURE__ */ new Set();
@@ -9305,7 +9309,7 @@ var require_native_tables = __commonJS({
         const host = native.containerEl.parentElement;
         const button2 = host.createEl("button", { cls: "rs-table-mode" });
         host.prepend(button2);
-        const state = { button: button2, name: null, table: null };
+        const state = { host, button: button2, name: null, table: null };
         button2.onclick = () => this.setMode(native, state, !state.table, true);
         this.tables.set(native, state);
         return state;
@@ -9313,6 +9317,7 @@ var require_native_tables = __commonJS({
       setMode(native, state, enabled, remember = false) {
         if (state.table) state.table.root.remove();
         state.table = null;
+        state.host.classList.remove("rs-checkbox-mode");
         const el = native.containerEl;
         if (enabled) {
           state.table = new CheckTable(
@@ -9322,6 +9327,7 @@ var require_native_tables = __commonJS({
             () => this.setMode(native, state, false, true)
           );
           state.table.onDataUpdated();
+          state.host.classList.add("rs-checkbox-mode");
         }
         state.button.setText(t2("Select rows"));
         state.button.setAttribute("aria-pressed", String(enabled));
@@ -9334,6 +9340,7 @@ var require_native_tables = __commonJS({
       }
       detach(native, state) {
         state.table?.root.remove();
+        state.host.classList.remove("rs-checkbox-mode");
         state.button.remove();
         this.tables.delete(native);
       }
@@ -9612,7 +9619,7 @@ var RowStitch = class extends Plugin {
     this.viewModes = Object.fromEntries(
       Object.entries(saved?.viewModes || {}).filter(([, value]) => typeof value === "boolean")
     );
-    this.nativeViewFormat = saved?.nativeViewFormat;
+    this.nativeViewFormat = saved?.nativeViewFormat ?? (saved == null ? 1 : void 0);
     this.interfaceLanguage = saved?.interfaceLanguage;
     setLanguage(this.interfaceLanguage || getLanguage());
     this.lastRules = [];

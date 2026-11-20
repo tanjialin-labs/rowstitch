@@ -95,7 +95,7 @@
   font-size: var(--font-ui-small);
   font-weight: 550;
 }
-.rowstitch-modal .rs-note:has(input:not(:checked)) .rs-note-name {
+.rowstitch-modal .rs-note > input:not(:checked) + span .rs-note-name {
   color: var(--text-muted);
 }
 .rowstitch-modal .rs-rules {
@@ -134,7 +134,7 @@
   min-width: 0;
   grid-column: 1 / -1;
 }
-.rowstitch-modal .rs-inputs:has(.rs-list-control) > select {
+.rowstitch-modal .rs-inputs-list > select {
   justify-self: start;
 }
 .rs-list-items,
@@ -357,7 +357,7 @@
   background: var(--background-secondary);
   z-index: 1;
 }
-.rs-table-scroll tbody tr:has(input:checked) {
+.rs-table-scroll tbody tr.rs-selected {
   background: var(--background-modifier-active-hover);
 }
 .rs-table-scroll th:first-child,
@@ -486,11 +486,11 @@
   font-size: var(--font-ui-small);
   flex: none;
 }
-.bases-view:has(> .rowstitch-view) {
+.bases-view.rs-checkbox-mode {
   display: flex;
   flex-direction: column;
 }
-.bases-view:has(> .rowstitch-view) > :not(.rowstitch-view) {
+.bases-view.rs-checkbox-mode > :not(.rowstitch-view) {
   display: none;
 }
 .rs-view-bar > .rs-show-native {

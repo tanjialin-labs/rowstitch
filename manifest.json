@@ -1,9 +1,9 @@
 {
   "id": "rowstitch",
   "name": "RowStitch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.15.1",
-  "description": "Bulk edit properties and tags in Obsidian Bases. Preview changes, undo batches, restore deleted notes, and export selected rows to CSV or Markdown.",
+  "description": "Bulk edit properties and tags in Bases. Preview changes, undo batches, restore deleted notes, and export selected rows to CSV or Markdown.",
   "author": "Logan",
   "isDesktopOnly": true,
   "authorUrl": "https://github.com/tanjialin-labs",
