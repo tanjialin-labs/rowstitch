@@ -1,7 +1,7 @@
 {
   "id": "rowstitch",
   "name": "RowStitch",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.15.1",
   "description": "Bulk edit properties and tags in Bases. Preview changes, undo batches, restore deleted notes, and export selected rows to CSV or Markdown.",
   "author": "Logan",

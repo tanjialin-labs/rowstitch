@@ -10,31 +10,35 @@ Select notes in Obsidian Bases, combine property rules, and see exactly what wil
 
 ## Select your notes
 
-Drag a range in the native Bases table and right-click **RowStitch · Edit selected notes…**. For scattered rows or an entire filtered result, choose **Select rows**. Selections work across pages.
+Drag down **Status** in a native Bases table and right-click **RowStitch · Edit selected notes…**. The editor starts with the property you clicked. For scattered rows, choose **Select rows**. Shift-click a checkbox to extend the range across pages. Right-click another row to edit it alone without losing the selection.
+
+Try this on three notes. Set Status to `In review`, add a **Condition** of `Draft`, then append `spring-index` to Tags. Every note gets the tag. Only drafts change status. Open **Preview changes**, apply, then choose **Undo this batch** to try it again.
+
+**More actions → Export CSV / Export Markdown** uses saved values and defaults to the visible columns, including formulas, from either selection mode. Review the column names or choose note properties and optionally include the file path. If the view is unavailable, select columns explicitly.
 
 ![RowStitch · Native Bases](docs/images/native-selection.png)
 
 ## One selection, several properties
 
-Set text, numbers, dates and checkboxes. Append, remove or replace tags and list items, or fill only empty values. Commas and internal links stay inside their list items. **Clear value** keeps the property; **Remove property** deletes its key.
+Text, numbers, dates and checkboxes support exact conditions. Lists and tags match a whole item. **Fill empty** keeps existing values. **Clear value** keeps the key and **Remove property** deletes it. In the preview, individual list items have separate labels, including items with commas.
 
 ![RowStitch · Edit selection](docs/images/edit-selection.png)
 
 ## Preview, apply, undo
 
-Review each note before applying. The button counts notes that will actually change. Undo from the result, or use **Batch history** to restore individual notes from the last ten pending batches, even after restarting. Deleted notes can be restored while their backup remains available.
+Search the preview by name or path and filter to changes or skipped notes. Filters only change what you see. **Apply** counts every note that will change. For a single note, open **More actions → Batch history**, search and choose **Undo only this note**. The last ten pending batches survive restarts. Deleted notes can be restored while their backup exists.
 
 ![RowStitch · Preview](docs/images/batch-preview.png)
 
 ## Keep your workflow close
 
-Save, update and rename as many templates as you need. Export selected notes as CSV or Markdown; checkbox mode includes the displayed columns and current formula results. RowStitch remembers the display mode for each Base view. Bases and embedded tables remain standard Obsidian tables when the plugin is removed.
+Templates save conditions and values. **Restore previous rules** brings back your draft after loading a template or reusing the last rules. Each Base view remembers its display mode. Disabling RowStitch leaves native tables readable.
 
 ![RowStitch · Export selection](docs/images/export-selection.png)
 
 ## Installation
 
-Requires **Obsidian Desktop 1.15.1 or later** with Bases enabled. Download **main.js**, **manifest.json** and **styles.css** from the [latest release](https://github.com/tanjialin-labs/rowstitch/releases/latest). Put them in `.obsidian/plugins/rowstitch/` inside your vault, then enable RowStitch in Community plugins. Installation through the community directory will be available after approval.
+Enable Bases on **Obsidian Desktop 1.15.1 or later**. Open **Settings → Community plugins → Browse**, search for **RowStitch**, then install and enable it. For manual installation, copy **main.js**, **manifest.json** and **styles.css** from the [latest release](https://github.com/tanjialin-labs/rowstitch/releases/latest) into `.obsidian/plugins/rowstitch/` in your vault.
 
 ## Privacy and license
 

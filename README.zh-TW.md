@@ -10,31 +10,35 @@
 
 ## 選取需要整理的筆記
 
-在原生 Bases 表格拖曳選取區域，按右鍵選擇 **RowStitch · Edit selected notes…**。**Select rows** 可勾選不相鄰的列或全選篩選結果，支援跨頁選取。
+在原生 Bases 表格的狀態欄拖曳選取，按右鍵選 **RowStitch · Edit selected notes…**，編輯器會帶入該屬性。用 **Select rows** 勾選不相鄰的列，按住 Shift 點選核取方塊可跨頁連選。按右鍵單獨編輯其他列也會保留選取範圍。
+
+選三篇筆記試試。將狀態設為「待審」，在 **Condition** 填入原值「草稿」，再附加標籤 `spring-index`。三篇都會加上標籤，只有草稿改變狀態。展開 **Preview changes**，套用後點 **Undo this batch** 即可復原。
+
+從 **More actions → Export CSV / Export Markdown** 匯出時，兩種選取方式預設都採用可見欄位和公式結果。可核對欄名、自選筆記屬性，另行勾選檔案路徑。無法讀取檢視時需自行選欄。只會匯出已儲存的值。
 
 ![RowStitch · Native Bases](docs/images/native-selection.png)
 
 ## 一次選取，多個屬性
 
-支援文字、數字、日期、核取方塊，以及標籤與清單的新增、移除、取代；也可以只填入空值。清單中的逗號與內部連結會完整保留。**Clear value** 清空值但保留屬性；**Remove property** 刪除屬性。
+文字、數字、日期與核取方塊依原值比對，清單和標籤依完整項目比對。**Fill empty** 只填空值。**Clear value** 保留屬性名稱，**Remove property** 移除整個屬性。預覽會分開顯示清單項目，包括含逗號的項目。
 
 ![RowStitch · Edit selection](docs/images/edit-selection.png)
 
 ## 預覽、套用、復原
 
-套用前逐篇核對，按鈕顯示實際會變更的篇數。可從結果頁復原，也可在 **Batch history** 逐篇還原最近十個待復原批次，重新啟動後仍保留。移入回收區的筆記可在備份仍存在時還原。
+可依名稱或路徑搜尋預覽、只看變更或略過的筆記。篩選只影響預覽，套用按鈕會顯示變更總數。在 **More actions → Batch history** 搜尋後點 **Undo only this note** 即可單篇復原。重新啟動後仍保留最近十個待復原批次。只要備份仍在，就能還原刪除的筆記。
 
 ![RowStitch · Preview](docs/images/batch-preview.png)
 
 ## 保留常用工作流程
 
-範本可不限數量地儲存、更新與重新命名。支援匯出 CSV 或 Markdown，勾選模式包含顯示欄位與目前公式結果。每個 Base 檢視分別記住顯示模式。移除外掛後，Base 檔案與內嵌表格仍可作為原生表格使用。
+範本會儲存條件與目標值。套用範本或重用上次規則後，點 **Restore previous rules** 可找回草稿。每個 Base 檢視會記住顯示模式，停用後仍可使用原生表格。
 
 ![RowStitch · Export selection](docs/images/export-selection.png)
 
 ## 安裝
 
-需要 **Obsidian 桌面版 1.15.1 或更新版本**並啟用 Bases。從[最新發行版](https://github.com/tanjialin-labs/rowstitch/releases/latest)下載 **main.js**、**manifest.json**、**styles.css**，放入資料庫內 `.obsidian/plugins/rowstitch/`，再於社群外掛設定啟用 RowStitch。通過審核後，將支援從社群外掛目錄安裝。
+請在 **Obsidian 桌面版 1.15.1 或更新版本** 啟用 Bases。到 **設定 → 社群外掛 → 瀏覽** 搜尋 **RowStitch**，安裝並啟用。手動安裝時，將[最新版本](https://github.com/tanjialin-labs/rowstitch/releases/latest)的 **main.js**、**manifest.json** 和 **styles.css** 放入儲存庫內的 `.obsidian/plugins/rowstitch/`。
 
 ## 隱私與授權
 

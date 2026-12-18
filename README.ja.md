@@ -10,31 +10,35 @@ Obsidian Bases でノートを選び、複数のプロパティルールを組�
 
 ## ノートを選ぶ
 
-標準の Bases テーブルで範囲をドラッグし、右クリックで **RowStitch · Edit selected notes…** を開きます。**Select rows** では離れた行や絞り込み結果全体を、ページをまたいで選択できます。
+標準の Bases テーブルでステータス列をドラッグし、右クリックから **RowStitch · Edit selected notes…** を選ぶと、その列のプロパティが開きます。離れた行は **Select rows** で選択します。Shift キーを押しながらチェックボックスをクリックすると、ページをまたいで範囲選択できます。別の行を右クリックしても選択は残ります。
+
+3 件のノートで試してみましょう。ステータスを「確認中」に設定し、**Condition** に元の値「下書き」を入力します。さらにタグ `spring-index` を追加します。全件にタグが付き、下書きだけが確認中に変わります。**Preview changes** で確認して適用し、**Undo this batch** で元に戻せます。
+
+**More actions → Export CSV / Export Markdown** では、どちらの選択方法でも表示列と数式の結果が初期設定です。列名を確認し、必要に応じてノートのプロパティやファイルパスを選べます。ビューを取得できない場合は列を選択してください。書き出すのは保存済みの値です。
 
 ![RowStitch · Native Bases](docs/images/native-selection.png)
 
 ## 一つの選択で、複数のプロパティ
 
-テキスト、数値、日付、チェックボックスの設定に対応。タグやリストは追加・削除・置換でき、空の値だけを埋めることもできます。リスト内のコンマや内部リンクは保持されます。**Clear value** は値を空にし、**Remove property** はプロパティ自体を削除します。
+テキスト、数値、日付、チェックボックスは元の値と照合し、リストとタグは項目単位で照合します。**Fill empty** は空欄だけを埋めます。**Clear value** はキーを残し、**Remove property** はプロパティを削除します。コンマを含む項目もプレビューで区別できます。
 
 ![RowStitch · Edit selection](docs/images/edit-selection.png)
 
 ## プレビュー、適用、取り消し
 
-ノートごとの変更を確認でき、適用ボタンは実際に変わる件数を表示します。結果画面や **Batch history** から取り消せます。未取り消しの直近10バッチは再起動後も残り、ノート単位で復元できます。削除したノートもバックアップが残っている間は復元できます。
+プレビューは名前やパスで検索し、変更やスキップを絞り込めます。絞り込みは表示だけに反映され、**Apply** には変更する全件数が表示されます。1 件だけ戻すには **More actions → Batch history** で検索し、**Undo only this note** を選びます。再起動後も未取り消しの直近 10 バッチが残ります。削除したノートはバックアップが残っていれば復元できます。
 
 ![RowStitch · Preview](docs/images/batch-preview.png)
 
 ## いつもの作業を手元に
 
-テンプレートを数の制限なく保存・更新・改名できます。CSV と Markdown の書き出しに対応し、チェックボックス表示では表示列と現在の数式結果を含めます。Base ビューごとの表示モードも記憶します。プラグインを削除しても Base と埋め込み表は標準のテーブルとして使えます。
+テンプレートには条件と値も保存されます。テンプレートや前回のルールを読み込んだ後は **Restore previous rules** で編集中のルールに戻せます。表示モードはビューごとに記憶され、無効化後も標準のテーブルが使えます。
 
 ![RowStitch · Export selection](docs/images/export-selection.png)
 
 ## インストール
 
-Bases を有効にした **Obsidian デスクトップ版 1.15.1 以降**が必要です。[最新リリース](https://github.com/tanjialin-labs/rowstitch/releases/latest)から **main.js**、**manifest.json**、**styles.css** を取得し、保管庫の `.obsidian/plugins/rowstitch/` に配置してコミュニティプラグインで有効にします。審査の承認後、公式ディレクトリからインストールできるようになります。
+**Obsidian デスクトップ版 1.15.1 以降** で Bases を有効にします。**設定 → コミュニティプラグイン → 閲覧** で **RowStitch** を検索し、インストールして有効にします。手動の場合は[最新リリース](https://github.com/tanjialin-labs/rowstitch/releases/latest)の **main.js**、**manifest.json**、**styles.css** を保管庫の `.obsidian/plugins/rowstitch/` に配置します。
 
 ## プライバシーとライセンス
 

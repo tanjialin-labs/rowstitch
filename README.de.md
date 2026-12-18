@@ -10,31 +10,35 @@ Wähle Notizen in Obsidian Bases aus, kombiniere Eigenschaftsregeln und prüfe j
 
 ## Notizen auswählen
 
-Markiere einen Bereich in der nativen Bases-Tabelle und wähle per Rechtsklick **RowStitch · Edit selected notes…**. Mit **Select rows** lassen sich einzelne Zeilen oder das gesamte Filterergebnis über mehrere Seiten auswählen.
+Markiere in einer nativen Bases-Tabelle mehrere Zellen der Statusspalte und wähle per Rechtsklick **RowStitch · Edit selected notes…**. Die angeklickte Eigenschaft ist bereits ausgewählt. Mit **Select rows** kannst du einzelne Zeilen markieren und mit Umschalt-Klick einen Bereich über mehrere Seiten auswählen. Ein Rechtsklick auf eine andere Zeile lässt die Auswahl bestehen.
+
+Probiere es mit drei Notizen aus. Setze den Status auf „In Prüfung“, gib unter **Condition** den bisherigen Wert „Entwurf“ ein und ergänze das Tag `spring-index`. Alle drei erhalten das Tag. Nur Entwürfe wechseln den Status. Prüfe **Preview changes**, wende die Regeln an und wähle **Undo this batch**.
+
+**More actions → Export CSV / Export Markdown** exportiert gespeicherte Werte. Beide Auswahlarten verwenden standardmäßig die sichtbaren Spalten samt Formelergebnissen. Prüfe die Spalten oder wähle Eigenschaften und optional den Dateipfad aus. Ist die Ansicht nicht verfügbar, wählst du die Spalten selbst.
 
 ![RowStitch · Native Bases](docs/images/native-selection.png)
 
 ## Eine Auswahl, mehrere Eigenschaften
 
-Setze Text, Zahlen, Daten und Kontrollkästchen. Ergänze, entferne oder ersetze Tags und Listeneinträge, oder fülle nur leere Werte. Kommas und interne Links bleiben in ihrem Listeneintrag. **Clear value** leert eine Eigenschaft; **Remove property** entfernt sie ganz.
+Text, Zahlen, Datumswerte und Kontrollkästchen werden auf Gleichheit geprüft, Listen und Tags auf einen vollständigen Eintrag. **Fill empty** füllt nur leere Werte. **Clear value** behält den Schlüssel, **Remove property** entfernt ihn. Die Vorschau zeigt Listeneinträge mit Kommas als Einheit.
 
 ![RowStitch · Edit selection](docs/images/edit-selection.png)
 
 ## Vorschau, Anwenden, Rückgängig
 
-Prüfe jede Notiz vor dem Anwenden. Die Schaltfläche zählt nur tatsächlich geänderte Notizen. Vorgänge lassen sich im Ergebnis oder in **Batch history** zurücknehmen. Die letzten zehn offenen Stapel bleiben nach einem Neustart erhalten; einzelne Notizen können separat wiederhergestellt werden. Gelöschte Notizen lassen sich zurückholen, solange ihre Sicherung vorhanden ist.
+Durchsuche die Vorschau nach Namen oder Pfad und filtere nach Änderungen oder übersprungenen Notizen. Die Filter wirken nur auf die Anzeige. **Apply** zählt alle Änderungen auf Notizebene. Unter **More actions → Batch history** kannst du mit **Undo only this note** eine einzelne Notiz wiederherstellen. Die letzten zehn offenen Stapel bleiben nach einem Neustart erhalten. Gelöschte Notizen lassen sich wiederherstellen, solange die Sicherung existiert.
 
 ![RowStitch · Preview](docs/images/batch-preview.png)
 
 ## Deinen Ablauf griffbereit halten
 
-Speichere, aktualisiere und benenne beliebig viele Vorlagen. Exportiere CSV oder Markdown; die Kontrollkästchenansicht übernimmt sichtbare Spalten und aktuelle Formelergebnisse. Jede Base-Ansicht merkt sich ihren Anzeigemodus. Nach dem Entfernen des Plugins bleiben Bases und eingebettete Tabellen als native Tabellen nutzbar.
+Vorlagen speichern auch Bedingungen und Zielwerte. Mit **Restore previous rules** holst du deinen Entwurf zurück, nachdem du eine Vorlage oder die letzten Regeln geladen hast. Jede Ansicht merkt sich ihren Anzeigemodus. Native Tabellen bleiben auch ohne RowStitch lesbar.
 
 ![RowStitch · Export selection](docs/images/export-selection.png)
 
 ## Installation
 
-Erfordert **Obsidian Desktop 1.15.1 oder neuer** mit aktiviertem Bases. Lade **main.js**, **manifest.json** und **styles.css** aus der [aktuellen Veröffentlichung](https://github.com/tanjialin-labs/rowstitch/releases/latest) herunter, lege sie im Vault unter `.obsidian/plugins/rowstitch/` ab und aktiviere RowStitch in den Community-Plugins. Nach der Freigabe wird die Installation über das Community-Verzeichnis möglich sein.
+Aktiviere Bases in **Obsidian Desktop ab 1.15.1**. Suche unter **Einstellungen → Community-Erweiterungen → Durchsuchen** nach **RowStitch**, installiere und aktiviere die Erweiterung. Für die manuelle Installation kopiere **main.js**, **manifest.json** und **styles.css** aus der [aktuellen Version](https://github.com/tanjialin-labs/rowstitch/releases/latest) in `.obsidian/plugins/rowstitch/` in deinem Vault.
 
 ## Datenschutz und Lizenz
 

@@ -35,6 +35,35 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var require_i18n = __commonJS({
   "src/i18n.js"(exports2, module2) {
     var chinese = {
+      "Edit selected notes ({count})": "\u7F16\u8F91\u5DF2\u9009 {count} \u7BC7",
+      "Edit only this note": "\u4EC5\u7F16\u8F91\u8FD9\u4E00\u7BC7",
+      "Export columns": "\u5BFC\u51FA\u8303\u56F4",
+      "Visible columns": "\u5F53\u524D\u53EF\u89C1\u5217",
+      "Choose note properties": "\u81EA\u9009\u7B14\u8BB0\u5C5E\u6027",
+      "Exports use saved values. Pending rules are not included.": "\u4EC5\u5BFC\u51FA\u5DF2\u4FDD\u5B58\u7684\u503C\uFF0C\u4E0D\u5305\u542B\u5C1A\u672A\u5E94\u7528\u7684\u4FEE\u6539\u3002",
+      "All note properties": "\u5168\u90E8\u7B14\u8BB0\u5C5E\u6027",
+      "Include file path": "\u5305\u542B\u6587\u4EF6\u8DEF\u5F84",
+      "Choose columns to export": "\u8BF7\u9009\u62E9\u8981\u5BFC\u51FA\u7684\u5217",
+      "Export": "\u5BFC\u51FA",
+      "Only if equal to": "\u4EC5\u5F53\u539F\u503C\u4E3A",
+      "Contains": "\u4EC5\u5F53\u5305\u542B",
+      "Condition": "\u6761\u4EF6",
+      "Remove condition": "\u79FB\u9664\u6761\u4EF6",
+      "Condition for {key}": "\u300C{key}\u300D\u7684\u6761\u4EF6",
+      "Enter a condition for {key}": "\u8BF7\u586B\u5199\u300C{key}\u300D\u7684\u6761\u4EF6",
+      "Choose one tag for the condition": "\u6761\u4EF6\u4E2D\u53EA\u586B\u5199\u4E00\u4E2A\u6807\u7B7E",
+      "Kept {key} \xB7 condition not met": "\u4FDD\u7559 {key} \xB7 \u4E0D\u7B26\u5408\u6761\u4EF6",
+      "Search by name or path": "\u641C\u7D22\u7B14\u8BB0\u540D\u6216\u8DEF\u5F84",
+      "Clear selection": "\u5168\u4E0D\u9009",
+      "Undo only this note": "\u4EC5\u64A4\u9500\u6B64\u7BC7",
+      "No matching notes": "\u6CA1\u6709\u7B26\u5408\u6761\u4EF6\u7684\u7B14\u8BB0",
+      "Restore previous rules": "\u6062\u590D\u4E0A\u4E00\u6B65\u89C4\u5219",
+      "Filtering the preview only": "\u4EC5\u7B5B\u9009\u9884\u89C8\uFF0C\u4E0D\u6539\u53D8\u9009\u533A",
+      "All": "\u5168\u90E8",
+      "Changes": "\u5C06\u4FEE\u6539",
+      "Unchanged": "\u65E0\u9700\u4FEE\u6539",
+      "Skipped": "\u8DF3\u8FC7",
+      "New property \xB7 {key}": "\u65B0\u5EFA\u5C5E\u6027 \xB7 {key}",
       "A little more order. More room for your ideas.": "\u6574\u7406\u6709\u5E8F\uFF0C\u60F3\u6CD5\u81EA\u5728\u3002",
       "Interface language": "\u754C\u9762\u8BED\u8A00",
       "Choose the language for RowStitch controls.": "\u9009\u62E9 RowStitch \u7684\u754C\u9762\u8BED\u8A00\u3002",
@@ -7587,12 +7616,14 @@ var require_engine = __commonJS({
         const type = id === "tags" ? "tags" : rule.type;
         if (!TYPES[type]?.ops.includes(rule.op))
           throw Error(key + t2(" has an invalid operation"));
+        const condition = prepareCondition(rule.when, key, type);
         if (rule.op === "clear" || rule.op === "delete")
           return {
             key,
             type,
             op: rule.op,
             value: type === "list" || type === "tags" ? [] : null,
+            condition,
             matchType: rule.matchType === true
           };
         const raw = String(rule.input ?? "").trim();
@@ -7637,6 +7668,7 @@ var require_engine = __commonJS({
           op: rule.op,
           value,
           literal: type === "number" ? raw : void 0,
+          condition,
           matchType: rule.matchType === true
         };
       });
@@ -7650,9 +7682,46 @@ var require_engine = __commonJS({
         return "date";
       return "text";
     }
-    function nextValue(before, rule) {
+    function prepareCondition(input, key, type) {
+      if (input === void 0) return void 0;
+      if (typeof input !== "string" || !input.trim())
+        throw Error(t2("Enter a condition for {key}", { key }));
+      const raw = input.trim();
+      if (type === "list") return raw;
+      const [rule] = prepareRules2([{ key, type, op: "set", input: raw }]);
+      if (type === "tags") {
+        if (rule.value.length !== 1) throw Error(t2("Choose one tag for the condition"));
+        return tagId(rule.value[0]);
+      }
+      return type === "number" ? decimalKey(raw) : rule.value;
+    }
+    function decimalKey(literal) {
+      const parts = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(literal);
+      if (!parts) return null;
+      const [, sign, whole, fraction = "", power = "0"] = parts;
+      const digits = (whole + fraction).replace(/^0+/, "");
+      if (!digits) return "0";
+      const significant = digits.replace(/0+$/, "");
+      const scale = BigInt(power) + BigInt(digits.length - significant.length - fraction.length);
+      return (sign === "-" ? "-" : "") + significant + "e" + scale;
+    }
+    function matchesCondition(before, rule) {
+      const value = before.value;
+      if (rule.condition === void 0) return true;
+      if (blank(value)) return false;
+      if (rule.type === "tags" || rule.type === "list") {
+        const items = Array.isArray(value) ? value : [value];
+        return items.some((item) => typeof item === "string" && (rule.type === "tags" ? tagId(item) : item) === rule.condition);
+      }
+      if (rule.type === "number") {
+        if (before.literal === void 0) return false;
+        const key = decimalKey(before.literal);
+        return (key ?? decimalKey(String(value))) === rule.condition;
+      }
+      return same(value, rule.condition);
+    }
+    function checkType(before, rule) {
       const old = before.value;
-      if (rule.op === "fill" && !blank(old)) return old;
       if (rule.matchType && !blank(old) && inferType(before.key, old) !== rule.type && !(rule.type === "text" && typeof old === "string"))
         throw Error(
           t2("The type of {key} does not match {type}", {
@@ -7660,6 +7729,10 @@ var require_engine = __commonJS({
             type: t2(TYPES[rule.type].name)
           })
         );
+    }
+    function nextValue(before, rule) {
+      const old = before.value;
+      if (rule.op === "fill" && !blank(old)) return old;
       if (rule.op === "clear") return rule.value;
       if (rule.op === "append" || rule.op === "remove") {
         const items = Array.isArray(old) ? old : blank(old) ? [] : [old];
@@ -7690,10 +7763,15 @@ var require_engine = __commonJS({
         throw Error(before.key + t2(" is a list. Choose a list operation."));
       return rule.value;
     }
-    function planNote(parsed, rules) {
+    function planNote(parsed, rules, kept = []) {
       const changes = [];
       for (const rule of rules) {
         const before = readValue(parsed, rule.key);
+        if (!matchesCondition(before, rule)) {
+          kept.push(before.key);
+          continue;
+        }
+        if (rule.op !== "fill") checkType(before, rule);
         if (rule.op === "delete") {
           if (before.exists)
             changes.push({ before, after: { key: before.key, exists: false } });
@@ -7832,17 +7910,20 @@ var require_files = __commonJS({
       }
       return String(node);
     }
-    function noteTable(samples) {
+    function noteTable(samples, selection) {
       const fields = /* @__PURE__ */ new Map();
       for (const sample of samples) {
         if (sample.error) throw Error(sample.file.path + " \xB7 " + sample.error);
         for (const [id, field] of sample.parsed.fields)
-          fields.set(id, fields.get(id) ?? field.key);
+          if (!selection || selection.keys.has(id))
+            fields.set(id, fields.get(id) ?? field.key);
       }
+      const path = !selection || selection.path;
+      if (!path && !fields.size) throw Error(t2("Choose columns to export"));
       return {
-        header: [t2("File path"), ...fields.values()],
+        header: [...path ? [t2("File path")] : [], ...fields.values()],
         rows: samples.map(({ file, parsed }) => [
-          file.path,
+          ...path ? [file.path] : [],
           ...Array.from(
             fields.keys(),
             (id) => scalarText(parsed.fields.get(id)?.node, parsed.doc)
@@ -7961,7 +8042,7 @@ var require_dialogs = __commonJS({
   "src/dialogs.js"(exports2, module2) {
     var { t: t2 } = require_i18n();
     var { Modal, Notice: Notice2 } = require("obsidian");
-    var { prepareRules: prepareRules2 } = require_engine();
+    var { prepareRules: prepareRules2, OPS } = require_engine();
     var { button: action } = require_ui();
     function popup2(plugin, title) {
       const modal = new Modal(plugin.app);
@@ -7971,6 +8052,66 @@ var require_dialogs = __commonJS({
       modal.onClose = () => plugin.dialogs.delete(modal);
       modal.open();
       return modal;
+    }
+    function exportDialog(panel, samples, format) {
+      const modal = popup2(panel.plugin, format === "csv" ? t2("Export CSV") : t2("Export Markdown"));
+      const root = modal.contentEl;
+      const fields = /* @__PURE__ */ new Map();
+      for (const sample of samples)
+        for (const [id, field] of sample.parsed?.fields || [])
+          if (!fields.has(id)) fields.set(id, field.key);
+      const visible = panel.table?.read ? panel.table.header : null;
+      const scope = root.createEl("select", { attr: { "aria-label": t2("Export columns") } });
+      if (visible) scope.createEl("option", { value: "visible", text: t2("Visible columns") });
+      scope.createEl("option", { value: "custom", text: t2("Choose note properties") });
+      if (panel.rules.length)
+        root.createEl("p", { cls: "rs-muted", text: t2("Exports use saved values. Pending rules are not included.") });
+      const summary = root.createEl("p", { cls: "rs-export-summary" });
+      const custom = root.createDiv();
+      const all = custom.createEl("label", { cls: "rs-history-file" });
+      const select = all.createEl("input", { type: "checkbox" });
+      all.createSpan({ text: t2("All note properties") });
+      const list = custom.createDiv({ cls: "rs-file-list" });
+      const choices = /* @__PURE__ */ new Map();
+      for (const [id, name] of fields) {
+        const row = list.createEl("label", { cls: "rs-history-file" });
+        const box = row.createEl("input", { type: "checkbox" });
+        row.createSpan({ text: name });
+        choices.set(id, box);
+      }
+      const pathRow = root.createEl("label", { cls: "rs-history-file" });
+      const path = pathRow.createEl("input", { type: "checkbox" });
+      pathRow.createSpan({ text: t2("Include file path") });
+      const actions = root.createDiv({ cls: "modal-button-container" });
+      action(actions, t2("Cancel"), () => modal.close());
+      const keys = () => new Set([...choices].filter(([, box]) => box.checked).map(([id]) => id));
+      const run = action(actions, t2("Export"), () => {
+        const options = { visible: scope.value === "visible", keys: keys(), path: path.checked };
+        modal.close();
+        if (panel.alive) void panel.exportRows(samples, format, options);
+      }, "mod-cta");
+      const update = () => {
+        const useView = scope.value === "visible";
+        custom.hidden = useView;
+        const size = keys().size;
+        select.checked = size > 0 && size === choices.size;
+        select.indeterminate = size > 0 && !select.checked;
+        select.disabled = !choices.size;
+        summary.setText(useView ? visible.join(" \xB7 ") : t2("Choose columns to export"));
+        pathRow.hidden = useView && panel.table.hasPath;
+        run.disabled = !useView && !size && !path.checked;
+      };
+      select.onchange = () => {
+        for (const box of choices.values()) box.checked = select.checked;
+        update();
+      };
+      scope.onchange = path.onchange = list.onchange = update;
+      update();
+    }
+    function describeRule(rule) {
+      const value = Array.isArray(rule.input) ? rule.input.map((item) => JSON.stringify(item)).join(", ") : rule.input;
+      const op = t2(OPS[rule.op]);
+      return rule.key + " \xB7 " + op + (["delete", "clear"].includes(rule.op) ? "" : " " + value) + (rule.when === void 0 ? "" : " \xB7 " + t2(["list", "tags"].includes(rule.type) ? "Contains" : "Only if equal to") + " " + rule.when);
     }
     function templates(panel) {
       const plugin = panel.plugin;
@@ -8067,14 +8208,12 @@ var require_dialogs = __commonJS({
           const info = row2.createDiv();
           info.createEl("strong", { text: item.name });
           info.createDiv({
-            cls: "rs-muted",
-            text: item.rules.map((rule) => rule.key).join(" \xB7 ")
+            text: item.rules.map(describeRule).join("\n"),
+            cls: "rs-muted rs-template-description"
           });
           const buttons = row2.createDiv({ cls: "rs-template-actions" });
           action(buttons, t2("Use"), () => {
-            panel.rules = structuredClone(item.rules);
-            panel.paintRules();
-            panel.update();
+            panel.useRules(item.rules);
             modal.close();
           });
           const update = action(buttons, t2("Update rules"), () => commit(
@@ -8196,55 +8335,70 @@ var require_dialogs = __commonJS({
           batch = plugin.history.find((b) => b.id === picker.value);
           draw();
         };
-        const selected = /* @__PURE__ */ new Set();
+        const tools = root.createDiv({ cls: "rs-tools" });
+        const search = tools.createEl("input", {
+          type: "search",
+          placeholder: t2("Search by name or path"),
+          attr: { "aria-label": t2("Search by name or path") }
+        });
+        const all = action(tools, t2("Select all"), () => setMatching(true));
+        const none = action(tools, t2("Clear selection"), () => setMatching(false));
         const list = root.createDiv({ cls: "rs-file-list" });
         const buttons = root.createDiv({ cls: "modal-button-container" });
-        const run = action(
-          buttons,
-          "",
-          async () => {
-            run.disabled = true;
-            try {
-              await plugin.undo(
-                {
-                  get alive() {
-                    return alive;
-                  },
-                  result: draw
-                },
-                batch,
-                selected
-              );
-            } catch (e) {
-              new Notice2(e.message);
-              draw();
-            }
-          },
-          "mod-cta"
-        );
-        const update = () => {
-          run.setText(t2("Undo selected ({count})", { count: selected.size }));
-          run.disabled = !selected.size || plugin.busy;
-        };
+        const rows = [];
+        const chosen = () => new Set(rows.filter(({ row, box }) => !row.hidden && box.checked && !box.disabled).map(({ entry }) => entry));
+        async function restore(entries) {
+          if (plugin.busy || !entries.size) return;
+          for (const el of root.querySelectorAll("input, button, select")) el.disabled = true;
+          try {
+            await plugin.undo({
+              get alive() {
+                return alive;
+              },
+              result: draw
+            }, batch, entries);
+          } catch (e) {
+            new Notice2(e.message);
+            draw();
+          }
+        }
+        const run = action(buttons, "", () => restore(chosen()), "mod-cta");
+        function update() {
+          const count = chosen().size;
+          run.setText(t2("Undo selected ({count})", { count }));
+          run.disabled = !count || plugin.busy;
+          none.disabled = !count;
+          all.disabled = !rows.some(({ row, box }) => !row.hidden && !box.disabled && !box.checked);
+        }
+        function setMatching(checked) {
+          for (const { row, box } of rows)
+            if (!row.hidden && !box.disabled) box.checked = checked;
+          update();
+        }
         for (const entry of batch.entries) {
-          const row = list.createEl("label", { cls: "rs-history-file" });
-          const box = row.createEl("input", {
+          const row = list.createDiv({ cls: "rs-history-file" });
+          const label = row.createEl("label", { cls: "rs-inline" });
+          const box = label.createEl("input", {
             type: "checkbox",
             attr: { "aria-label": t2("Undo ") + entry.path }
           });
           box.disabled = plugin.hasNewer(batch, entry.path);
           box.checked = !box.disabled;
-          if (box.checked) selected.add(entry);
-          box.onchange = () => {
-            if (box.checked) selected.add(entry);
-            else selected.delete(entry);
-            update();
-          };
-          row.createSpan({
-            text: entry.path + (box.disabled ? t2(" \xB7 Undo the newer batch for this file first") : "")
-          });
+          box.onchange = update;
+          label.createSpan({ text: entry.path + (box.disabled ? t2(" \xB7 Undo the newer batch for this file first") : "") });
+          const one = action(row, t2("Undo only this note"), () => restore(/* @__PURE__ */ new Set([entry])), "rs-one");
+          one.disabled = box.disabled;
+          one.setAttribute("aria-label", t2("Undo only this note") + " \xB7 " + entry.path);
+          rows.push({ row, box, entry });
         }
-        update();
+        const empty = list.createDiv({ cls: "rs-muted", text: t2("No matching notes") });
+        search.oninput = () => {
+          const query = search.value.trim().toLowerCase();
+          for (const { row, entry } of rows) row.hidden = !entry.path.toLowerCase().includes(query);
+          empty.hidden = rows.some(({ row }) => !row.hidden);
+          update();
+        };
+        search.oninput();
         if (batch.conflicted && batch === plugin.history.at(-1))
           action(
             buttons,
@@ -8259,7 +8413,7 @@ var require_dialogs = __commonJS({
       }
       draw();
     }
-    module2.exports = { popup: popup2, templates, confirmTrash, historyDialog: historyDialog2 };
+    module2.exports = { popup: popup2, templates, confirmTrash, historyDialog: historyDialog2, exportDialog };
   }
 });
 
@@ -8279,18 +8433,32 @@ var require_editor = __commonJS({
       planNote
     } = require_engine();
     var { noteTable, exportFile, readPropertyTypes } = require_files();
-    var { templates, confirmTrash, historyDialog: historyDialog2 } = require_dialogs();
+    var { templates, confirmTrash, historyDialog: historyDialog2, exportDialog } = require_dialogs();
     var { button: button2 } = require_ui();
     var PREVIEW_PAGE_SIZE = 40;
-    var commonFields = () => [
-      { key: t2("Status"), names: ["status", "\u72B6\u6001"], type: "text" },
-      { key: "tags", type: "tags" },
-      {
-        key: t2("Publish date"),
-        names: ["publish_date", "publish date", "\u53D1\u5E03\u65E5\u671F"],
-        type: "date"
-      }
+    var commonFields = [
+      { key: "status", names: ["status", "\u72B6\u6001"], type: "text" },
+      { key: "tags", names: ["tags"], type: "tags" },
+      { key: "publish_date", names: ["publish_date", "publish date", "\u53D1\u5E03\u65E5\u671F"], type: "date" }
     ];
+    function showValue(parent, field, other, after) {
+      if (!Array.isArray(field.value) || !field.value.length) {
+        parent.createSpan({ text: display(field), cls: after ? "rs-new" : "" });
+        return;
+      }
+      const items = parent.createSpan({ cls: "rs-diff-items" });
+      items.createSpan({ cls: "rs-muted", text: String(field.value.length) });
+      const rest = Array.isArray(other.value) ? [...other.value] : [];
+      for (const item of field.value) {
+        const index = rest.indexOf(item);
+        if (index >= 0) rest.splice(index, 1);
+        const mark = index >= 0 ? "" : after ? "+ " : "\u2212 ";
+        items.createSpan({
+          cls: "rs-token" + (mark ? after ? " rs-added" : " rs-removed" : ""),
+          text: mark + String(item ?? t2("Empty"))
+        });
+      }
+    }
     var display = (s) => s.exists ? Array.isArray(s.value) ? s.value.join(t2(", ")) || t2("Empty list") : String(s.literal ?? s.value ?? t2("Empty")) : t2("Not set");
     function labelFor(key) {
       switch (key.toLowerCase()) {
@@ -8308,7 +8476,7 @@ var require_editor = __commonJS({
       key,
       type,
       op: TYPES[type].ops[0],
-      input: type === "list" ? [] : type === "checkbox" ? "true" : ""
+      input: type === "list" ? [] : ""
     });
     function addIcon(parent, icon) {
       const holder = parent.createSpan({
@@ -8339,7 +8507,7 @@ var require_editor = __commonJS({
         this.restoredFiles = /* @__PURE__ */ new Map();
         this.trashPaths = /* @__PURE__ */ new Map();
         this.generation = 0;
-        this.previewPage = 0;
+        this.initialKey = table?.initialKey;
       }
       fileLabel(file) {
         return this.repeatedNames.has(file.basename.toLowerCase()) ? file.path : file.basename;
@@ -8396,6 +8564,11 @@ var require_editor = __commonJS({
         this.samples = samples;
         this.collectFields();
         this.editor();
+        if (this.initialKey) {
+          const field = this.fields.get(this.initialKey.toLowerCase());
+          this.initialKey = null;
+          if (field) this.pickField(field);
+        }
       }
       async readSamples(files) {
         const samples = [];
@@ -8441,16 +8614,42 @@ var require_editor = __commonJS({
             this.fields.set(id, field);
           }
         }
-        this.quickFields = commonFields().map((item) => {
-          const existing = this.fields.get(item.key.toLowerCase()) || item.names?.map((name) => this.fields.get(name)).find(Boolean);
-          if (existing) {
-            if (!existing.type && !existing.observed.size) existing.type = item.type;
-            return existing;
+        const visible = /* @__PURE__ */ new Map();
+        const register = (key, type) => {
+          const id = key.toLowerCase();
+          if (!this.fields.has(id))
+            this.fields.set(id, { key, type, suggestions: /* @__PURE__ */ new Set(), observed: /* @__PURE__ */ new Set() });
+          return this.fields.get(id);
+        };
+        for (const { key, label } of this.table?.fields || []) {
+          const id = key.toLowerCase();
+          const field = register(key, this.propertyTypes.get(id) || null);
+          visible.set(id, { field, label });
+        }
+        this.quickFields = commonFields.map((item) => {
+          const matches = [...visible].filter(([id, { label }]) => item.names.includes(id) || item.names.includes(label?.toLowerCase()));
+          let choices = matches.map(([, { field }]) => field);
+          if (!choices.length) {
+            for (const name of item.names) {
+              if (this.propertyTypes.has(name)) register(name, this.propertyTypes.get(name));
+              if (this.fields.has(name)) choices.push(this.fields.get(name));
+            }
           }
-          const field = { ...item, suggestions: /* @__PURE__ */ new Set(), observed: /* @__PURE__ */ new Set() };
-          this.fields.set(item.key.toLowerCase(), field);
-          return field;
+          if (!choices.length) {
+            const field = register(item.key, item.type);
+            field.isNew = true;
+            choices = [field];
+          }
+          for (const field of choices)
+            if (!field.type && !field.observed.size) field.type = item.type;
+          return { ...item, choices };
         });
+      }
+      useRules(rules) {
+        if (this.rules.length) this.draft = structuredClone(this.rules);
+        this.rules = structuredClone(rules);
+        this.paintRules();
+        this.update();
       }
       editor() {
         this.contentEl.empty();
@@ -8510,29 +8709,43 @@ var require_editor = __commonJS({
           button2(
             editHead,
             t2("Reuse last rules"),
-            () => {
-              this.rules = this.plugin.lastRules.map((r) => ({ ...r }));
-              this.paintRules();
-              this.update();
-            },
+            () => this.useRules(this.plugin.lastRules),
             "rs-link"
           );
         }
+        this.draftBar = edit.createDiv({ cls: "rs-draft" });
         this.ruleList = edit.createDiv({ cls: "rs-rules" });
         this.addArea = edit.createDiv({ cls: "rs-add" });
+        this.filter = "all";
+        this.previewPage = 0;
         this.preview = root.createEl("details", { cls: "rs-preview" });
         const toggle = this.preview.createEl("summary");
         toggle.createSpan({ text: t2("Preview changes") });
         this.summary = toggle.createSpan({ cls: "rs-small rs-muted" });
+        this.filterHint = toggle.createSpan({ cls: "rs-muted rs-filter-hint" });
+        const tools = this.preview.createDiv({ cls: "rs-tools" });
+        this.search = tools.createEl("input", {
+          type: "search",
+          placeholder: t2("Search by name or path"),
+          attr: { "aria-label": t2("Search by name or path") }
+        });
+        this.search.oninput = () => this.filterDiffs(this.filter, true);
+        this.filters = /* @__PURE__ */ new Map();
+        for (const [id, title] of [["all", "All"], ["changes", "Changes"], ["unchanged", "Unchanged"], ["skipped", "Skipped"]]) {
+          const control = button2(tools, t2(title), () => this.filterDiffs(id), "rs-filter");
+          this.filters.set(id, { control, title });
+        }
         this.diffList = this.preview.createDiv({ cls: "rs-diffs" });
         this.preview.ontoggle = () => {
           if (this.preview.open) this.paintDiffs();
         };
         const foot = root.createDiv({ cls: "rs-footer" });
-        this.hint = foot.createDiv({
+        const status = foot.createDiv({ cls: "rs-status" });
+        this.hint = status.createDiv({
           cls: "rs-small rs-muted",
           attr: { "aria-live": "polite" }
         });
+        this.totals = status.createDiv({ cls: "rs-totals" });
         const more = button2(foot, t2("More actions"), (event) => {
           const samples = this.samples.filter((s) => this.selected.has(s.file));
           const menu = new Menu();
@@ -8541,7 +8754,7 @@ var require_editor = __commonJS({
             ["csv", t2("Export CSV")]
           ]) {
             menu.addItem(
-              (item) => item.setTitle(label).setIcon("download").setDisabled(!samples.length).onClick(() => this.exportRows(samples, format))
+              (item) => item.setTitle(label).setIcon("download").setDisabled(!samples.length).onClick(() => exportDialog(this, samples, format))
             );
           }
           menu.addItem(
@@ -8570,6 +8783,15 @@ var require_editor = __commonJS({
         this.ruleList.querySelector(".rs-rule:last-child .rs-value")?.focus();
       }
       paintRules() {
+        this.draftBar.empty();
+        if (this.draft) {
+          button2(this.draftBar, t2("Restore previous rules"), () => {
+            this.rules = this.draft;
+            this.draft = null;
+            this.paintRules();
+            this.update();
+          }, "rs-link");
+        }
         this.ruleList.empty();
         this.addArea.empty();
         for (const [i, rule] of this.rules.entries()) {
@@ -8588,6 +8810,20 @@ var require_editor = __commonJS({
             }[rule.type]
           );
           name.createSpan({ text: labelFor(rule.key) });
+          if (labelFor(rule.key).toLowerCase() !== rule.key.toLowerCase())
+            name.createSpan({ cls: "rs-small rs-muted", text: rule.key });
+          if (rule.op !== "fill") {
+            const conditional = rule.when !== void 0;
+            const toggle = button2(head, conditional ? t2("Remove condition") : t2("Condition"), () => {
+              if (conditional) delete rule.when;
+              else rule.when = rule.type === "checkbox" ? "true" : "";
+              this.paintRules();
+              this.update();
+              this.ruleList.children[i]?.querySelector(".rs-condition input, .rs-condition select")?.focus();
+            }, "rs-link rs-condition-toggle");
+            toggle.setAttribute("aria-pressed", String(conditional));
+            if (conditional) this.conditionControl(row, rule, i);
+          }
           const remove = button2(
             head,
             "",
@@ -8611,6 +8847,7 @@ var require_editor = __commonJS({
           op.value = rule.op;
           op.onchange = () => {
             rule.op = op.value;
+            if (rule.op === "fill") delete rule.when;
             this.paintRules();
             this.update();
           };
@@ -8629,6 +8866,7 @@ var require_editor = __commonJS({
           let input;
           if (rule.type === "checkbox") {
             input = controls.createEl("select");
+            option(input, "", t2("Choose a checkbox value"));
             option(input, "true", t2("Checked"));
             option(input, "false", t2("Unchecked"));
           } else {
@@ -8658,7 +8896,15 @@ var require_editor = __commonJS({
         if (!this.rules.length) {
           const starter = this.addArea.createDiv({ cls: "rs-quick" });
           for (const f of this.quickFields) {
-            button2(starter, t2("+ ") + labelFor(f.key), () => this.pickField(f));
+            const field = f.choices[0];
+            const label = field.isNew ? t2("New property \xB7 {key}", { key: field.key }) : f.choices.length > 1 ? labelFor(f.key) + "\u2026" : labelFor(field.key);
+            button2(starter, t2("+ ") + label, (event) => {
+              if (f.choices.length === 1) return this.pickField(field);
+              const menu = new Menu();
+              for (const candidate of f.choices)
+                menu.addItem((item) => item.setTitle(candidate.key).onClick(() => this.pickField(candidate)));
+              menu.showAtMouseEvent(event);
+            });
           }
         }
         const add = this.addArea.createEl("select", {
@@ -8675,7 +8921,7 @@ var require_editor = __commonJS({
             option(
               add,
               "key:" + id,
-              labelFor(f.key) + " \xB7 " + (f.type ? t2(TYPES[f.type].name) : t2("Choose a type"))
+              (f.isNew ? t2("New property \xB7 {key}", { key: f.key }) : labelFor(f.key) === f.key ? f.key : labelFor(f.key) + " (" + f.key + ")") + " \xB7 " + (f.type ? t2(TYPES[f.type].name) : t2("Choose a type"))
             );
         option(add, "custom", t2("Create a property\u2026"));
         add.onchange = () => {
@@ -8686,6 +8932,29 @@ var require_editor = __commonJS({
           }
           const f = this.fields.get(add.value.slice(4));
           if (f) this.pickField(f);
+        };
+      }
+      conditionControl(row, rule, index) {
+        const wrap = row.createEl("label", { cls: "rs-condition" });
+        const items = ["tags", "list"].includes(rule.type);
+        wrap.createSpan({ text: t2(items ? "Contains" : "Only if equal to") });
+        const input = rule.type === "checkbox" ? wrap.createEl("select") : wrap.createEl("input", { type: ["number", "date"].includes(rule.type) ? rule.type : "text" });
+        if (rule.type === "checkbox") {
+          option(input, "true", t2("Checked"));
+          option(input, "false", t2("Unchecked"));
+        } else if (input.type === "text") {
+          const choices = this.fields.get(rule.key.toLowerCase())?.suggestions;
+          if (choices?.size) {
+            const list = wrap.createEl("datalist", { attr: { id: "rs-when-" + index } });
+            input.setAttribute("list", list.id);
+            for (const choice of choices) option(list, choice, choice);
+          }
+        }
+        input.setAttribute("aria-label", t2("Condition for {key}", { key: rule.key }));
+        input.value = rule.when;
+        input.oninput = input.onchange = () => {
+          rule.when = input.value;
+          this.update();
         };
       }
       listControl(controls, rule, index) {
@@ -8806,14 +9075,15 @@ var require_editor = __commonJS({
           validation = error.message;
         }
         this.plan = this.samples.filter((s) => this.selected.has(s.file)).map((sample) => {
+          const kept = [];
           let changes = [], error = sample.error || "";
           if (!error && !validation)
             try {
-              changes = planNote(sample.parsed, rules);
+              changes = planNote(sample.parsed, rules, kept);
             } catch (err) {
               error = err.message;
             }
-          return { ...sample, changes, error };
+          return { ...sample, changes, error, kept };
         });
         const changed = this.plan.filter((p) => p.changes.length).length;
         const skipped = this.plan.filter((p) => p.error).length;
@@ -8828,18 +9098,48 @@ var require_editor = __commonJS({
         this.hint.setText(
           validation || (!this.selected.size ? t2("Select at least one note") : !this.rules.length ? t2("Choose a property to edit") : t2("Selected: {count}", { count: this.selected.size }))
         );
-        this.applyButton.setText(t2("Apply to {count}", { count: changed }));
-        this.applyButton.disabled = !ready || !changed || this.plugin.busy;
+        this.applyButton.setText(ready ? t2("Apply to {count}", { count: changed }) : t2("Apply"));
+        this.totals.empty();
+        const counts = { all: this.plan.length, changes: changed, skipped, unchanged: this.plan.length - changed - skipped };
+        for (const [id, { control, title }] of this.filters) {
+          control.setText(t2(title));
+          control.disabled = !ready;
+          control.setAttribute("aria-pressed", String(this.filter === id));
+          if (ready && id !== "all" && (id !== "skipped" || skipped))
+            button2(this.totals, t2(title) + " " + counts[id], () => this.filterDiffs(id), "rs-link");
+        }
+        this.applyButton.disabled = !ready || !changed || this.plugin.busy || !!this.exporting;
         this.previewPrompt = !this.selected.size ? t2("Select at least one note") : !this.rules.length ? t2("Add a rule to preview changes for each note") : validation;
         if (this.preview.open) this.paintDiffs();
       }
+      filterDiffs(id, preserveQuery = false) {
+        if (!preserveQuery) this.search.value = "";
+        this.filter = id;
+        this.previewPage = 0;
+        this.preview.open = true;
+        for (const [key, { control }] of this.filters)
+          control.setAttribute("aria-pressed", String(key === id));
+        this.paintDiffs();
+        this.diffList.scrollTop = 0;
+      }
       paintDiffs() {
         this.diffList.empty();
+        this.filterHint.setText(this.search.value.trim() || this.filter !== "all" ? t2("Filtering the preview only") : "");
         if (this.previewPrompt) {
           this.diffList.createDiv({ cls: "rs-muted", text: this.previewPrompt });
           return;
         }
-        const pages = Math.max(1, Math.ceil(this.plan.length / PREVIEW_PAGE_SIZE));
+        const query = this.search.value.trim().toLowerCase();
+        const rows = this.plan.filter((row) => {
+          if (!row.path.toLowerCase().includes(query)) return false;
+          const state = row.error ? "skipped" : row.changes.length ? "changes" : "unchanged";
+          return this.filter === "all" || this.filter === state;
+        });
+        if (!rows.length) {
+          this.diffList.createDiv({ cls: "rs-muted", text: t2("No matching notes") });
+          return;
+        }
+        const pages = Math.max(1, Math.ceil(rows.length / PREVIEW_PAGE_SIZE));
         this.previewPage = Math.min(this.previewPage, pages - 1);
         const start = this.previewPage * PREVIEW_PAGE_SIZE;
         if (pages > 1) {
@@ -8858,11 +9158,11 @@ var require_editor = __commonJS({
           button2(nav, t2("Previous"), () => turn(-1)).disabled = this.previewPage === 0;
           nav.createSpan({
             cls: "rs-small rs-muted",
-            text: start + 1 + "\u2013" + Math.min(start + PREVIEW_PAGE_SIZE, this.plan.length) + " / " + this.plan.length + t2(" notes")
+            text: start + 1 + "\u2013" + Math.min(start + PREVIEW_PAGE_SIZE, rows.length) + " / " + rows.length + t2(" notes")
           });
           button2(nav, t2("Next"), () => turn(1)).disabled = this.previewPage === pages - 1;
         }
-        for (const row of this.plan.slice(start, start + PREVIEW_PAGE_SIZE)) {
+        for (const row of rows.slice(start, start + PREVIEW_PAGE_SIZE)) {
           const item = this.diffList.createDiv({ cls: "rs-diff" });
           item.createEl("strong", {
             text: this.fileLabel(row.file),
@@ -8876,25 +9176,33 @@ var require_editor = __commonJS({
             });
             continue;
           }
-          if (!row.changes.length) {
+          for (const key of row.kept)
+            desc.createDiv({ cls: "rs-muted", text: t2("Kept {key} \xB7 condition not met", { key }) });
+          if (!row.changes.length && !row.kept.length) {
             desc.createSpan({ text: t2("No changes"), cls: "rs-muted" });
             continue;
           }
           for (const change of row.changes) {
             const line = desc.createDiv({ cls: "rs-diff-line" });
             line.createSpan({ cls: "rs-muted", text: labelFor(change.before.key) });
-            line.createSpan({ text: display(change.before) });
+            showValue(line, change.before, change.after, false);
             line.createSpan({ text: "\u2192", cls: "rs-muted" });
-            line.createSpan({ text: display(change.after), cls: "rs-new" });
+            if (change.after.exists) showValue(line, change.after, change.before, true);
+            else line.createSpan({ text: t2("Remove property"), cls: "rs-removed" });
           }
         }
       }
-      async exportRows(samples, format) {
-        if (this.exporting) return;
+      async exportRows(samples, format, options) {
+        if (this.exporting || this.plugin.busy) return;
         this.exporting = true;
+        this.contentEl.setAttribute("inert", "");
         try {
           const current = await this.readSamples(samples.map((sample) => sample.file));
-          const table = this.table ? await this.table.read(current) : noteTable(current);
+          const table = options.visible ? await this.table.read(current) : noteTable(current, options);
+          if (options.visible && options.path && !this.table.hasPath) {
+            table.header = [t2("File path"), ...table.header];
+            table.rows.forEach((row, index) => row.unshift(current[index].path));
+          }
           if (!this.alive || !this.plugin.active) return;
           const file = await exportFile(this.app.vault, table, format);
           if (this.alive)
@@ -8909,6 +9217,7 @@ var require_editor = __commonJS({
           new Notice2(t2("Export failed \xB7 ") + e.message);
         } finally {
           this.exporting = false;
+          this.contentEl.removeAttribute("inert");
         }
       }
       async removeFiles(rows) {
@@ -9026,6 +9335,57 @@ var require_view = __commonJS({
     function cellText(value) {
       return value == null || value instanceof NullValue ? "" : String(value);
     }
+    function tableContext(plugin, native, property) {
+      const order = native.config.getOrder();
+      const columns = order.length ? [...order] : ["file.name"];
+      const header = columns.map((id) => native.config.getDisplayName(id));
+      const context = native.queryController?.ctx;
+      const editable = columns.filter((id) => id.startsWith("note."));
+      return {
+        fields: editable.map((id) => ({ key: id.slice(5), label: native.config.getDisplayName(id) })),
+        owner: native.containerEl?.ownerDocument?.defaultView,
+        hasPath: columns.includes("file.path"),
+        initialKey: editable.includes(property) ? property.slice(5) : null,
+        header,
+        read: context && typeof plugin.app.metadataCache?.getFileInfo === "function" ? (samples) => exportSelection(plugin, context, samples, columns, header) : null
+      };
+    }
+    async function exportSelection(plugin, context, samples, columns, header) {
+      const cache = plugin.app.metadataCache;
+      if (!context || typeof cache.getFileInfo !== "function")
+        throw Error(t2("Current Bases data is unavailable. Reopen this Base and try again."));
+      const expected = samples.map((sample) => {
+        if (sample.source === void 0) throw Error(sample.path + " \xB7 " + sample.error);
+        return {
+          file: sample.file,
+          hash: createHash("sha256").update(sample.source, "utf8").digest("hex")
+        };
+      });
+      const ready = () => expected.every(({ file, hash }) => cache.getFileInfo(file.path)?.hash === hash);
+      const deadline = Date.now() + 5e3;
+      while (!ready()) {
+        if (!plugin.active || Date.now() >= deadline)
+          throw Error(t2("Bases is still updating. Refresh the preview and try exporting again."));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      return {
+        header,
+        rows: expected.map(({ file }) => {
+          plugin.checkFile(file);
+          const entry = new BasesEntry(context, file);
+          return columns.map((id) => cellText(entry.getValue(id)));
+        })
+      };
+    }
+    function selectRange(files, selected, anchor, target, checked) {
+      const start = files.indexOf(anchor), end = files.indexOf(target);
+      if (end < 0) return;
+      const from = start < 0 ? end : start;
+      for (let i = Math.min(from, end); i <= Math.max(from, end); i++) {
+        if (checked) selected.add(files[i]);
+        else selected.delete(files[i]);
+      }
+    }
     var CheckTable = class {
       constructor(native, container, plugin, showNative) {
         this.showNative = showNative;
@@ -9043,54 +9403,20 @@ var require_view = __commonJS({
         const current = new Set(this.entries.map(({ entry }) => entry.file));
         for (const file of this.selected)
           if (!current.has(file)) this.selected.delete(file);
+        if (!current.has(this.anchor)) this.anchor = null;
         this.page = Math.min(
           this.page,
           Math.max(0, Math.ceil(this.entries.length / PAGE) - 1)
         );
         this.draw();
       }
-      openSelection() {
-        const order = this.native.config.getOrder();
-        const columns = order.length ? order : ["file.name"];
-        const files = this.entries.map(({ entry }) => entry.file).filter((file) => this.selected.has(file));
-        const header = columns.map((id) => this.native.config.getDisplayName(id));
+      openSelection(only, property) {
+        const files = only ? [only] : this.entries.map(({ entry }) => entry.file).filter((file) => this.selected.has(file));
         if (files.length)
-          this.plugin.openPanel(files, {
-            read: (samples) => this.exportSelection(samples, columns, header)
-          });
+          this.plugin.openPanel([...new Set(files)], tableContext(this.plugin, this.native, property));
       }
-      async exportSelection(samples, columns, header) {
-        const cache = this.app.metadataCache;
-        if (!this.native.queryController?.ctx || typeof cache.getFileInfo !== "function")
-          throw Error(t2("Current Bases data is unavailable. Reopen this Base and try again."));
-        const expected = samples.map((sample) => {
-          if (sample.source === void 0) throw Error(sample.path + " \xB7 " + sample.error);
-          return {
-            file: sample.file,
-            hash: createHash("sha256").update(sample.source, "utf8").digest("hex")
-          };
-        });
-        const ready = () => expected.every(({ file, hash }) => cache.getFileInfo(file.path)?.hash === hash);
-        const deadline = Date.now() + 5e3;
-        while (!ready()) {
-          if (!this.plugin.active || Date.now() >= deadline)
-            throw Error(t2("Bases is still updating. Refresh the preview and try exporting again."));
-          await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-        const context = this.native.queryController.ctx;
-        return {
-          header,
-          rows: expected.map(({ file }) => {
-            this.plugin.checkFile(file);
-            const entry = new BasesEntry(context, file);
-            return columns.map((id) => cellText(entry.getValue(id)));
-          })
-        };
-      }
-      draw() {
-        const root = this.root;
-        root.empty();
-        const bar = root.createDiv({ cls: "rs-view-bar" });
+      createToolbar() {
+        const bar = this.root.createDiv({ cls: "rs-view-bar" });
         const all = bar.createEl("input", {
           type: "checkbox",
           attr: { "aria-label": t2("Select all results") }
@@ -9104,8 +9430,7 @@ var require_view = __commonJS({
           cls: "mod-cta"
         });
         open.onclick = () => this.openSelection();
-        const boxes = /* @__PURE__ */ new Map();
-        const update = () => {
+        this.update = () => {
           all.checked = this.entries.length > 0 && this.selected.size === this.entries.length;
           all.indeterminate = !!this.selected.size && !all.checked;
           all.disabled = !this.entries.length;
@@ -9116,36 +9441,47 @@ var require_view = __commonJS({
               total: this.entries.length
             })
           );
-          for (const [file, box] of boxes) {
+          for (const [file, box] of this.boxes) {
             box.checked = this.selected.has(file);
             box.closest("tr").classList.toggle("rs-selected", box.checked);
           }
         };
         all.onchange = () => {
+          this.anchor = null;
           this.selected = all.checked ? new Set(this.entries.map(({ entry }) => entry.file)) : /* @__PURE__ */ new Set();
-          update();
+          this.update();
         };
-        if (this.entries.length > PAGE) {
-          const turn = (label, delta, disabled) => {
-            const b = bar.createEl("button", { text: label });
-            b.disabled = disabled;
-            b.onclick = () => {
-              this.page += delta;
-              this.draw();
-            };
+        const pager = bar.createDiv({ cls: "rs-page-controls" });
+        const turn = (label, delta) => {
+          const control = pager.createEl("button", { text: label });
+          control.onclick = () => {
+            this.page += delta;
+            this.draw();
           };
-          turn(t2("Previous"), -1, this.page === 0);
-          bar.createSpan({
-            text: this.page + 1 + " / " + Math.ceil(this.entries.length / PAGE)
-          });
-          turn(t2("Next"), 1, (this.page + 1) * PAGE >= this.entries.length);
-        }
+          return control;
+        };
+        const previous = turn(t2("Previous"), -1);
+        const pageNumber = pager.createSpan();
+        const next = turn(t2("Next"), 1);
+        this.drawPager = () => {
+          pager.hidden = this.entries.length <= PAGE;
+          previous.disabled = this.page === 0;
+          next.disabled = (this.page + 1) * PAGE >= this.entries.length;
+          pageNumber.setText(this.page + 1 + " / " + Math.ceil(this.entries.length / PAGE));
+        };
         const back = bar.createEl("button", {
           text: t2("Show native table"),
           cls: "rs-show-native"
         });
         back.onclick = this.showNative;
-        const table = root.createDiv({ cls: "rs-table-scroll" }).createEl("table");
+        this.scroll = this.root.createDiv({ cls: "rs-table-scroll" });
+      }
+      draw() {
+        if (!this.scroll) this.createToolbar();
+        this.drawPager();
+        this.boxes = /* @__PURE__ */ new Map();
+        this.scroll.empty();
+        const table = this.scroll.createEl("table");
         const header = table.createEl("thead").createEl("tr");
         header.createEl("th", { attr: { "aria-label": t2("Select") } });
         const order = this.native.config.getOrder();
@@ -9169,21 +9505,33 @@ var require_view = __commonJS({
             type: "checkbox",
             attr: { "aria-label": t2("Select row ") + entry.file.path }
           });
-          boxes.set(entry.file, box);
-          box.onchange = () => {
-            if (box.checked) this.selected.add(entry.file);
-            else this.selected.delete(entry.file);
-            update();
+          this.boxes.set(entry.file, box);
+          box.onclick = (event) => {
+            if (event.shiftKey && this.anchor) {
+              selectRange(
+                this.entries.map(({ entry: entry2 }) => entry2.file),
+                this.selected,
+                this.anchor,
+                entry.file,
+                box.checked
+              );
+            } else {
+              if (box.checked) this.selected.add(entry.file);
+              else this.selected.delete(entry.file);
+              this.anchor = entry.file;
+            }
+            this.update();
           };
           row.oncontextmenu = (event) => {
             event.preventDefault();
-            if (!this.selected.has(entry.file)) {
-              this.selected = /* @__PURE__ */ new Set([entry.file]);
-              update();
-            }
-            new Menu().addItem(
-              (item) => item.setIcon("list-checks").setTitle(t2("RowStitch \xB7 Edit selected notes\u2026")).onClick(() => this.openSelection())
-            ).showAtMouseEvent(event);
+            event.stopPropagation();
+            const property = event.target.closest("td")?.dataset.property;
+            const menu = new Menu();
+            if (this.selected.size)
+              menu.addItem((item) => item.setIcon("list-checks").setTitle(t2("Edit selected notes ({count})", { count: this.selected.size })).onClick(() => this.openSelection(null, property)));
+            if (!this.selected.has(entry.file) || this.selected.size > 1)
+              menu.addItem((item) => item.setIcon("file-pen").setTitle(t2("Edit only this note")).onClick(() => this.openSelection(entry.file, property)));
+            menu.showAtMouseEvent(event);
           };
           for (const id of columns) {
             const cell = row.createEl("td");
@@ -9198,17 +9546,17 @@ var require_view = __commonJS({
             } else cell.setText(cellText(entry.getValue(id)));
           }
         }
-        update();
+        this.update();
       }
     };
-    module2.exports = { CheckTable };
+    module2.exports = { CheckTable, tableContext, selectRange };
   }
 });
 
 // src/native-tables.js
 var require_native_tables = __commonJS({
   "src/native-tables.js"(exports2, module2) {
-    var { CheckTable } = require_view();
+    var { CheckTable, tableContext } = require_view();
     var { t: t2 } = require_i18n();
     var { Notice: Notice2 } = require("obsidian");
     function walkTables(component, visit3) {
@@ -9256,7 +9604,33 @@ var require_native_tables = __commonJS({
           }
         });
         observer.observe(doc.body, { childList: true, subtree: true });
-        this.documents.set(doc, observer);
+        const capture = (event) => {
+          this.context = null;
+          const cell = event.target.closest?.(".bases-td[data-property]");
+          if (!cell) return;
+          for (const native of this.tables.keys()) {
+            if (!native.containerEl.contains(cell)) continue;
+            this.context = { native, property: cell.dataset.property, time: Date.now() };
+            break;
+          }
+        };
+        doc.addEventListener("contextmenu", capture, true);
+        doc.addEventListener("mousedown", capture, true);
+        this.documents.set(doc, {
+          disconnect() {
+            observer.disconnect();
+            doc.removeEventListener("contextmenu", capture, true);
+            doc.removeEventListener("mousedown", capture, true);
+          }
+        });
+      }
+      takeContext(notes) {
+        const hit = this.context;
+        this.context = null;
+        if (!hit || !this.tables.has(hit.native) || Date.now() - hit.time > 1500) return;
+        const files = new Set(hit.native.data.groupedData.flatMap((group) => group.entries.map((entry) => entry.file)));
+        if (!notes.every((file) => files.has(file))) return;
+        return tableContext(this.plugin, hit.native, hit.property);
       }
       refresh() {
         const docs = /* @__PURE__ */ new Set();
@@ -9339,6 +9713,7 @@ var require_native_tables = __commonJS({
         }
       }
       detach(native, state) {
+        if (this.context?.native === native) this.context = null;
         state.table?.root.remove();
         state.host.classList.remove("rs-checkbox-mode");
         state.button.remove();
@@ -9659,7 +10034,8 @@ var RowStitch = class extends Plugin {
         t("Could not read batch history. Reload RowStitch and try again \xB7 ") + e.message
       );
     }
-    new NativeTables(this).start();
+    const tables = new NativeTables(this);
+    tables.start();
     this.app.workspace.onLayoutReady(() => {
       if (!this.nativeViewFormat && this.active) {
         void this.convertPreviousViews().catch((e) => {
@@ -9694,8 +10070,9 @@ var RowStitch = class extends Plugin {
         )
       ];
       if (!notes.length) return;
+      const table = tables.takeContext(notes);
       menu2.addItem(
-        (item) => item.setTitle(t("RowStitch \xB7 Edit selected notes\u2026")).setIcon("list-checks").onClick(() => this.openPanel(notes))
+        (item) => item.setTitle(t("RowStitch \xB7 Edit selected notes\u2026")).setIcon("list-checks").onClick(() => this.openPanel(notes, table))
       );
     };
     this.registerEvent(this.app.workspace.on("files-menu", menu));
@@ -9786,9 +10163,17 @@ var RowStitch = class extends Plugin {
       new Notice(t("RowStitch is finishing the previous batch"));
       return;
     }
-    this.panel?.close();
-    this.panel = new BatchModal(this, notes, table);
-    this.panel.open();
+    const show = () => {
+      if (!this.active || this.busy || table?.owner?.closed) return;
+      this.panel?.close();
+      this.panel = new BatchModal(this, notes, table);
+      this.panel.open();
+    };
+    const owner = table?.owner;
+    if (owner && !owner.closed && owner !== globalThis.activeWindow) {
+      owner.focus();
+      owner.requestAnimationFrame(show);
+    } else show();
   }
   persist() {
     const data = JSON.parse(
